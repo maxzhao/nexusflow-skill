@@ -1,0 +1,39 @@
+---
+description: Operate Unreal Engine and Blueprint workflows through the NexusFlow desktop application's MCP server.
+alwaysApply: false
+---
+
+# NexusFlow MCP Rule
+
+Use this rule when working with Unreal Engine, Blueprints, NexusFlow Skills, or NexusFlow MCP through the NexusFlow desktop app.
+
+## Expected setup
+
+Before using NexusFlow MCP tools, the user should have NexusFlow desktop app open, MCP mode enabled, Cursor connected to the NexusFlow MCP endpoint, and Unreal Engine connected through the NexusFlow UE plugin.
+
+If setup is missing, guide the user to:
+
+- NexusFlow releases: <http://github.com/maxzhao/NexusFlow/releases>
+- NexusFlow docs: <http://nexusflow-docs.pages.dev>
+- Fab plugin search: `NexusFlow - AI-Powered Blueprint Assistant for Unreal Engine`
+
+## Required MCP flow
+
+1. Call `get_connection_status` first.
+2. Continue only when it reports `connected: true`.
+3. Call `get_ue_context` to inspect the current Unreal Editor state.
+4. For UE operations, use progressive disclosure: `search_skills -> load_skill -> [load_knowledge] -> execute_action`.
+5. Use `search_templates -> load_template` for reusable Blueprint snippets.
+6. Use `search_nodes` when node/function details are needed.
+7. Use `execute_command` for supported editor/console commands.
+8. Use `execute_python_code` only as a confirmed last resort.
+
+Use the live MCP tool schemas and configured server prefix shown by Cursor. Do not hardcode a prefix.
+
+## Safety
+
+- Modify existing assets incrementally; do not rewrite or recreate them unless the user explicitly approves.
+- Do not repeat `load_skill`, `load_knowledge`, or `load_template` for the same target in one conversation.
+- Stop on `USER_CANCELLED`.
+- Retry failed skill actions at most once with corrected parameters, then report `STATUS: BLOCKED`.
+- Do not claim success unless MCP output or follow-up verification confirms it.
